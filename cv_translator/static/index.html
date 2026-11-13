@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Studio — EN ⇄ FR Format-Preserving PDF Translator</title>
+  <style>
+    :root {
+      --bg: #080c18;
+      --bg-grad: radial-gradient(1200px 600px at 85% -10%, rgba(59, 130, 246, 0.16), transparent 65%),
+                 radial-gradient(900px 500px at 10% 110%, rgba(16, 185, 129, 0.10), transparent 60%);
+      --surface: #11182b;
+      --surface-2: #161f36;
+      --surface-3: #1d2845;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-grad: radial-gradient(1100px 500px at 85% -10%, rgba(59, 130, 246, 0.12), transparent 65%),
+                 radial-gradient(800px 450px at 5% 100%, rgba(16, 185, 129, 0.08), transparent 60%);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #eef2f7;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.10);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.10);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 43, 0.65);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    html[data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; padding: 14px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-body { padding: 18px; }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field-group { margin-bottom: 16px; }
+    .field-group:last-child { margin-bottom: 0; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dropzone-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 8px;
+    }
+    .dropzone strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+    .dropzone span { font-size: 0.8rem; color: var(--muted); }
+
+    .file-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+    }
+    .file-card.visible { display: flex; }
+    .file-meta { min-width: 0; }
+    .file-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* Segmented direction switcher */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Inputs & selects */
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.87rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    /* Tag chips input */
+    .chips-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      min-height: 40px;
+      cursor: text;
+    }
+    .chips-box:focus-within { border-color: var(--accent); }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .chip button {
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .chip button:hover { color: var(--text); }
+    .chips-input {
+      border: none !important;
+      background: transparent !important;
+      padding: 4px 2px !important;
+      flex: 1;
+      min-width: 120px;
+      font-size: 0.84rem !important;
+    }
+
+    .helper-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .tech-drawer {
+      margin-top: 7px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: none;
+      line-height: 1.55;
+    }
+    .tech-drawer.open { display: block; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Toggle switches */
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .toggle-row:last-child { margin-bottom: 0; }
+    .toggle-title { font-size: 0.83rem; font-weight: 600; }
+    .toggle-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-pill {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .slider-pill::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider-pill {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .slider-pill::before {
+      transform: translateX(16px);
+      background: #fff;
+    }
+
+    .api-drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      gap: 10px;
+    }
+    .api-drawer.visible { display: grid; }
+    .api-drawer label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    /* Buttons & progress */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #3b82f6, #4f46e5);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(59, 130, 246, 0.32);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-download {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-bar-bg {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 35%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      animation: indeterminate 1.4s infinite ease-in-out;
+    }
+    @keyframes indeterminate {
+      0% { transform: translateX(-100%); width: 40%; }
+      50% { transform: translateX(70%); width: 55%; }
+      100% { transform: translateX(260%); width: 40%; }
+    }
+
+    .alert-error {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.83rem;
+    }
+    html[data-theme="light"] .alert-error { color: #b91c1c; }
+    .alert-error.visible { display: block; }
+
+    /* Right studio preview pane */
+    .studio-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .studio-title-group h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .studio-title-group p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-tab.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+    .view-tab:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .metrics-strip {
+      display: none;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .metrics-strip.visible { display: flex; }
+
+    .metric-chip {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .metric-chip b { color: var(--text); }
+    .metric-chip.accent { border-color: rgba(59, 130, 246, 0.35); color: var(--accent); }
+    .metric-chip.success { border-color: rgba(16, 185, 129, 0.35); color: var(--success); }
+
+    .warnings-banner {
+      display: none;
+      padding: 9px 18px;
+      background: var(--warn-soft);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+      color: var(--warn);
+      font-size: 0.8rem;
+    }
+    .warnings-banner.visible { display: block; }
+
+    .stage {
+      padding: 18px;
+      min-height: 540px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-stage {
+      text-align: center;
+      max-width: 410px;
+      color: var(--muted);
+      padding: 40px 16px;
+    }
+    .empty-stage-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-grid;
+      place-items: center;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .empty-stage h3 { margin: 0 0 6px; color: var(--text); font-size: 1rem; }
+    .empty-stage p { margin: 0; font-size: 0.85rem; }
+
+    /* Preview modes */
+    .side-by-side {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .side-by-side.single {
+      grid-template-columns: minmax(0, 760px);
+      justify-content: center;
+    }
+    @media (max-width: 780px) { .side-by-side { grid-template-columns: 1fr; } }
+
+    .page-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+    .page-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .page-frame {
+      overflow: auto;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .page-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transform-origin: top left;
+    }
+
+    /* Interactive Overlay Compare Slider */
+    .compare-wrap {
+      width: 100%;
+      max-width: 740px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .compare-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      user-select: none;
+      touch-action: none;
+      background: #fff;
+    }
+    .compare-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+    .compare-after-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
+      cursor: ew-resize;
+      z-index: 5;
+    }
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      border: 2px solid #fff;
+    }
+    .compare-tag {
+      position: absolute;
+      top: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .compare-tag.left { left: 10px; }
+    .compare-tag.right { right: 10px; background: rgba(37, 99, 235, 0.88); }
+
+    .pager-bar {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pager-bar.visible { display: flex; }
+
+    .history-card {
+      margin-top: 16px;
+      display: none;
+    }
+    .history-card.visible { display: block; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 7px;
+      font-size: 0.8rem;
+    }
+    .history-item a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .history-item a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">CV</div>
+        <div>
+          <h1 data-i18n="appTitle">CV Studio — EN ⇄ FR</h1>
+          <p data-i18n="appSub">Layout, font, color &amp; icon-preserving PDF translator</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill-btn" style="cursor:default;"><span class="status-dot"></span> <span data-i18n="engineReady">Engine Ready</span></span>
+        <button type="button" class="pill-btn" id="lang-toggle">FR / EN UI</button>
+        <button type="button" class="pill-btn" id="theme-toggle">☀ Light</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left Control Column -->
+    <aside>
+      <div class="panel">
+        <div class="panel-body">
+          <form id="translate-form">
+            <input type="file" id="file-input" name="file" accept=".pdf,application/pdf" hidden />
+
+            <div class="field-group">
+              <div class="section-label">
+                <span data-i18n="stepUpload">1. CV Document (.pdf)</span>
+              </div>
+              <div class="dropzone" id="dropzone">
+                <div class="dropzone-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <strong data-i18n="dropTitle">Drop your CV PDF here or click to browse</strong>
+                <span data-i18n="dropSub">Preserves columns, sidebars, links, fonts &amp; page format</span>
+              </div>
+              <div class="file-card" id="file-card">
+                <div class="file-meta">
+                  <div class="file-name" id="file-name">resume.pdf</div>
+                  <div class="file-sub" id="file-sub">Inspecting PDF...</div>
+                </div>
+                <button type="button" class="icon-btn" id="change-file-btn" data-i18n="changeBtn">Change</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="section-label">
+                <span data-i18n="stepDirection">2. Translation Direction</span>
+                <span id="detected-pill" style="font-size:0.72rem;color:var(--accent);text-transform:none;"></span>
+              </div>
+              <div class="segmented" id="direction-group">
+                <button type="button" class="seg-btn active" data-val="auto" data-i18n="dirAuto">Auto EN ⇄ FR</button>
+                <button type="button" class="seg-btn" data-val="en-fr">EN → FR</button>
+                <button type="button" class="seg-btn" data-val="fr-en">FR → EN</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="section-label">
+                <span data-i18n="stepPreserve">3. Keep Untouched (Names / Terms)</span>
+                <button type="button" class="link-btn" id="toggle-tech-list" data-i18n="viewTechBtn">Built-in tech list</button>
+              </div>
+              <div class="chips-box" id="chips-box">
+                <input type="text" class="chips-input" id="chip-input" placeholder="Type name/company & press Enter..." />
+              </div>
+              <div class="helper-hint" data-i18n="chipsHint">Press Enter or comma to add names/companies (e.g. John Doe, CloudCore).</div>
+              <div class="tech-drawer" id="tech-drawer">
+                <strong>Protected automatically:</strong> Frontend, Backend, Full-stack, DevOps, MLOps, Cloud, CI/CD, API, Microservices, React, Next.js, Vue, Angular, TypeScript, JavaScript, Python, FastAPI, Django, Flask, Spring Boot, Tailwind CSS, Docker, Kubernetes, Terraform, Ansible, PostgreSQL, MongoDB, Redis, AWS, Azure, GCP, Git, BGP, OSPF, EVPN, Scrum, Figma...
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="section-label"><span data-i18n="stepOptions">4. Smart Layout &amp; Keywords</span></div>
+
+              <label class="toggle-row">
+                <div>
+                  <div class="toggle-title" data-i18n="optTechTitle">Keep tech keywords untranslated</div>
+                  <div class="toggle-sub" data-i18n="optTechSub">Prevents translating Frontend, React, Docker, Go, Rust...</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="preserve_tech" checked />
+                  <span class="slider-pill"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div>
+                  <div class="toggle-title" data-i18n="optFitTitle">Auto-fit text overflow protection</div>
+                  <div class="toggle-sub" data-i18n="optFitSub">Gently scales only blocks that risk colliding or spilling to page 2</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="auto_fit" checked />
+                  <span class="slider-pill"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <div class="section-label"><span data-i18n="stepEngine">5. Translation Engine</span></div>
+              <select id="backend" name="backend">
+                <option value="google_free">Built-in Free Translator (No API Key)</option>
+                <option value="openai">OpenAI / Compatible LLM (Best CV wording)</option>
+                <option value="deepl">DeepL API</option>
+              </select>
+
+              <div class="api-drawer" id="api-fields">
+                <div>
+                  <label for="api_key">API Key</label>
+                  <input type="password" id="api_key" placeholder="sk-... or DeepL key" />
+                </div>
+                <div id="model-wrap">
+                  <label for="model">Model (optional)</label>
+                  <input type="text" id="model" placeholder="gpt-4o-mini" />
+                </div>
+                <div id="baseurl-wrap">
+                  <label for="base_url">Base URL (optional — Ollama / Gemini / OpenRouter)</label>
+                  <input type="text" id="base_url" placeholder="https://api.openai.com/v1" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submit-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+              <span data-i18n="translateBtn">Translate CV</span>
+            </button>
+
+            <div class="progress-wrap" id="progress-wrap">
+              <div style="font-size:0.81rem;font-weight:600;" id="progress-text">Analyzing layout &amp; translating...</div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+            </div>
+
+            <div class="alert-error" id="error-box"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel history-card" id="history-card">
+        <div class="panel-body">
+          <div class="section-label"><span data-i18n="recentTitle">Recent Translations</span></div>
+          <div id="history-list"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Preview Studio -->
+    <section class="panel">
+      <div class="studio-header">
+        <div class="studio-title-group">
+          <h2 id="studio-title" data-i18n="studioIdleTitle">Document Preview Studio</h2>
+          <p id="studio-sub" data-i18n="studioIdleSub">Drop a PDF CV on the left to inspect its layout and compare original vs translated pages.</p>
+        </div>
+        <div class="toolbar">
+          <div class="view-tabs" id="view-tabs">
+            <button type="button" class="view-tab active" data-mode="split" data-i18n="modeSplit">Side by Side</button>
+            <button type="button" class="view-tab" data-mode="slider" id="tab-slider" disabled data-i18n="modeSlider">Overlay Slider</button>
+            <button type="button" class="view-tab" data-mode="after" id="tab-after" disabled data-i18n="modeAfter">Translated</button>
+          </div>
+          <a class="btn-download" id="download-link" href="#" download style="display:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="downloadBtn">Download PDF</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="metrics-strip" id="metrics-strip"></div>
+      <div class="warnings-banner" id="warnings-banner"></div>
+
+      <div class="stage" id="stage">
+        <div class="pager-bar" id="pager-bar">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="icon-btn" id="prev-page">← Prev</button>
+            <span style="font-size:0.82rem;font-weight:600;" id="page-indicator">Page 1 / 1</span>
+            <button type="button" class="icon-btn" id="next-page">Next →</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:0.78rem;color:var(--muted);">Zoom:</span>
+            <button type="button" class="icon-btn zoom-btn" data-zoom="100">Fit</button>
+            <button type="button" class="icon-btn zoom-btn" data-zoom="125">125%</button>
+            <button type="button" class="icon-btn zoom-btn" data-zoom="150">150%</button>
+          </div>
+        </div>
+
+        <div class="empty-stage" id="empty-stage">
+          <div class="empty-stage-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          </div>
+          <h3 data-i18n="emptyTitle">Ready for your PDF CV</h3>
+          <p data-i18n="emptyDesc">Drop a CV on the left to inspect its fonts and layout immediately, then translate EN ⇄ FR while keeping the exact visual formatting.</p>
+        </div>
+
+        <div id="preview-canvas" style="width:100%;display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const I18N = {
+      en: {
+        appTitle: "CV Studio — EN ⇄ FR",
+        appSub: "Layout, font, color & icon-preserving PDF translator",
+        engineReady: "Engine Ready",
+        stepUpload: "1. CV Document (.pdf)",
+        dropTitle: "Drop your CV PDF here or click to browse",
+        dropSub: "Preserves columns, sidebars, links, fonts & page format",
+        changeBtn: "Change",
+        stepDirection: "2. Translation Direction",
+        dirAuto: "Auto EN ⇄ FR",
+        stepPreserve: "3. Keep Untouched (Names / Terms)",
+        viewTechBtn: "Built-in tech list",
+        chipsHint: "Press Enter or comma to add names/companies (e.g. John Doe, CloudCore).",
+        stepOptions: "4. Smart Layout & Keywords",
+        optTechTitle: "Keep tech keywords untranslated",
+        optTechSub: "Prevents translating Frontend, React, Docker, Go, Rust...",
+        optFitTitle: "Auto-fit text overflow protection",
+        optFitSub: "Gently scales only blocks that risk colliding or spilling to page 2",
+        stepEngine: "5. Translation Engine",
+        translateBtn: "Translate CV",
+        recentTitle: "Recent Translations",
+        studioIdleTitle: "Document Preview Studio",
+        studioIdleSub: "Drop a PDF CV on the left to inspect its layout and compare original vs translated pages.",
+        modeSplit: "Side by Side",
+        modeSlider: "Overlay Slider",
+        modeAfter: "Translated",
+        downloadBtn: "Download PDF",
+        emptyTitle: "Ready for your PDF CV",
+        emptyDesc: "Drop a CV on the left to inspect its fonts and layout immediately, then translate EN ⇄ FR while keeping the exact visual formatting."
+      },
+      fr: {
+        appTitle: "CV Studio — EN ⇄ FR",
+        appSub: "Traducteur de CV PDF fidèle à la mise en page, polices, couleurs et icônes",
+        engineReady: "Moteur prêt",
+        stepUpload: "1. Document CV (.pdf)",
+        dropTitle: "Dépose ton CV PDF ici ou clique pour choisir",
+        dropSub: "Préserve colonnes, barre latérale, liens, polices et format",
+        changeBtn: "Changer",
+        stepDirection: "2. Sens de traduction",
+        dirAuto: "Auto EN ⇄ FR",
+        stepPreserve: "3. Ne pas traduire (Noms / Entreprises)",
+        viewTechBtn: "Liste tech intégrée",
+        chipsHint: "Appuie sur Entrée ou virgule pour ajouter un nom/entreprise (ex: John Doe).",
+        stepOptions: "4. Mise en page & Mots-clés",
+        optTechTitle: "Garder les mots-clés tech intacts",
+        optTechSub: "Évite de traduire Frontend, React, Docker, Go, Rust...",
+        optFitTitle: "Ajustement auto anti-débordement",
+        optFitSub: "Réduit légèrement uniquement les blocs risquant de déborder",
+        stepEngine: "5. Moteur de traduction",
+        translateBtn: "Traduire le CV",
+        recentTitle: "Traductions récentes",
+        studioIdleTitle: "Aperçu du Document",
+        studioIdleSub: "Dépose un CV PDF à gauche pour inspecter la mise en page et comparer Avant / Après.",
+        modeSplit: "Côte à côte",
+        modeSlider: "Curseur comparatif",
+        modeAfter: "Traduit",
+        downloadBtn: "Télécharger PDF",
+        emptyTitle: "Prêt pour ton CV PDF",
+        emptyDesc: "Dépose ton CV à gauche pour voir ses polices et sa mise en page, puis traduis EN ⇄ FR à l'identique."
+      }
+    };
+
+    let uiLang = "en";
+    let direction = "auto";
+    let chips = [];
+    let currentViewMode = "split";
+    let currentPage = 0;
+    let currentZoom = 100;
+    let inspectedPages = [];
+    let translatedResult = null;
+    let sliderPct = 50;
+    const historyItems = [];
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const fileCard = document.getElementById("file-card");
+    const fileNameEl = document.getElementById("file-name");
+    const fileSubEl = document.getElementById("file-sub");
+    const detectedPill = document.getElementById("detected-pill");
+    const backendSel = document.getElementById("backend");
+    const apiFields = document.getElementById("api-fields");
+    const modelWrap = document.getElementById("model-wrap");
+    const baseurlWrap = document.getElementById("baseurl-wrap");
+    const submitBtn = document.getElementById("submit-btn");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressText = document.getElementById("progress-text");
+    const errorBox = document.getElementById("error-box");
+    const metricsStrip = document.getElementById("metrics-strip");
+    const warningsBanner = document.getElementById("warnings-banner");
+    const emptyStage = document.getElementById("empty-stage");
+    const previewCanvas = document.getElementById("preview-canvas");
+    const pagerBar = document.getElementById("pager-bar");
+    const downloadLink = document.getElementById("download-link");
+    const tabSlider = document.getElementById("tab-slider");
+    const tabAfter = document.getElementById("tab-after");
+
+    // Theme & UI Language toggles
+    document.getElementById("theme-toggle").addEventListener("click", (e) => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      e.currentTarget.textContent = next === "dark" ? "☀ Light" : "🌙 Dark";
+    });
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      uiLang = uiLang === "en" ? "fr" : "en";
+      const dict = I18N[uiLang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+    });
+
+    // Direction segmented buttons
+    document.querySelectorAll("#direction-group .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#direction-group .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        direction = btn.getAttribute("data-val");
+      });
+    });
+
+    // Tech drawer
+    document.getElementById("toggle-tech-list").addEventListener("click", () => {
+      document.getElementById("tech-drawer").classList.toggle("open");
+    });
+
+    // Tag chips input
+    const chipsBox = document.getElementById("chips-box");
+    const chipInput = document.getElementById("chip-input");
+
+    function renderChips() {
+      chipsBox.querySelectorAll(".chip").forEach((c) => c.remove());
+      chips.forEach((term, idx) => {
+        const el = document.createElement("span");
+        el.className = "chip";
+        el.innerHTML = `<span></span><button type="button" aria-label="Remove">×</button>`;
+        el.querySelector("span").textContent = term;
+        el.querySelector("button").addEventListener("click", () => {
+          chips.splice(idx, 1);
+          renderChips();
+        });
+        chipsBox.insertBefore(el, chipInput);
+      });
+    }
+
+    function commitChipInput() {
+      const raw = chipInput.value.trim();
+      if (!raw) return;
+      raw.split(",").map((s) => s.trim()).filter(Boolean).forEach((t) => {
+        if (!chips.includes(t)) chips.push(t);
+      });
+      chipInput.value = "";
+      renderChips();
+    }
+
+    chipsBox.addEventListener("click", () => chipInput.focus());
+    chipInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        commitChipInput();
+      } else if (e.key === "Backspace" && !chipInput.value && chips.length) {
+        chips.pop();
+        renderChips();
+      }
+    });
+    chipInput.addEventListener("blur", commitChipInput);
+
+    // Backend API fields toggle
+    backendSel.addEventListener("change", () => {
+      const v = backendSel.value;
+      apiFields.classList.toggle("visible", v !== "google_free");
+      modelWrap.style.display = v === "openai" ? "block" : "none";
+      baseurlWrap.style.display = v === "openai" ? "block" : "none";
+    });
+
+    // File upload & instant inspection
+    dropzone.addEventListener("click", () => fileInput.click());
+    document.getElementById("change-file-btn").addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelected(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) handleFileSelected(fileInput.files[0]);
+    });
+
+    async function handleFileSelected(file) {
+      errorBox.classList.remove("visible");
+      dropzone.style.display = "none";
+      fileCard.classList.add("visible");
+      fileNameEl.textContent = file.name;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      fileSubEl.textContent = `${kb} KB · Inspecting PDF layout...`;
+      detectedPill.textContent = "";
+
+      translatedResult = null;
+      tabSlider.disabled = true;
+      tabAfter.disabled = true;
+      downloadLink.style.display = "none";
+      warningsBanner.classList.remove("visible");
+
+      const fd = new FormData();
+      fd.append("file", file);
+      try {
+        const res = await fetch("/api/inspect", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not read PDF");
+
+        inspectedPages = data.previews || [];
+        currentPage = 0;
+        const langLabel = data.detected_lang === "fr" ? "Français → EN" : "English → FR";
+        detectedPill.textContent = `Detected: ${langLabel}`;
+        fileSubEl.textContent = `${kb} KB · ${data.page_count} page(s) · Fonts: ${(data.fonts || []).slice(0, 3).join(", ") || "Embedded"}`;
+
+        document.getElementById("studio-title").textContent = file.name;
+        document.getElementById("studio-sub").textContent = `${data.page_count} page(s) inspected — click Translate CV to generate formatted output.`;
+
+        function appendMetricChip(label, value, cls = "") {
+          const el = document.createElement("span");
+          el.className = `metric-chip ${cls}`.trim();
+          el.append(document.createTextNode(label + ": "));
+          const b = document.createElement("b");
+          b.textContent = String(value);
+          el.appendChild(b);
+          metricsStrip.appendChild(el);
+        }
+
+        metricsStrip.innerHTML = "";
+        metricsStrip.classList.add("visible");
+        appendMetricChip("Pages", data.page_count);
+        appendMetricChip("Detected", data.detected_lang.toUpperCase());
+        appendMetricChip("Original fonts", (data.fonts || []).slice(0, 4).join(", ") || "Default");
+
+        currentViewMode = "split";
+        setActiveViewTab("split");
+        renderStage();
+      } catch (err) {
+        showError(err.message || String(err));
+      }
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("visible");
+    }
+
+    function setActiveViewTab(mode) {
+      currentViewMode = mode;
+      document.querySelectorAll(".view-tab").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-mode") === mode);
+      });
+    }
+
+    document.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (tab.disabled) return;
+        setActiveViewTab(tab.getAttribute("data-mode"));
+        renderStage();
+      });
+    });
+
+    document.getElementById("prev-page").addEventListener("click", () => {
+      if (currentPage > 0) { currentPage--; renderStage(); }
+    });
+    document.getElementById("next-page").addEventListener("click", () => {
+      const total = translatedResult ? translatedResult.previews.length : inspectedPages.length;
+      if (currentPage < total - 1) { currentPage++; renderStage(); }
+    });
+    document.querySelectorAll(".zoom-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentZoom = Number(btn.getAttribute("data-zoom"));
+        renderStage();
+      });
+    });
+
+    function renderStage() {
+      const totalPages = translatedResult ? translatedResult.previews.length : inspectedPages.length;
+      if (!totalPages) {
+        emptyStage.style.display = "block";
+        previewCanvas.style.display = "none";
+        pagerBar.classList.remove("visible");
+        return;
+      }
+
+      emptyStage.style.display = "none";
+      previewCanvas.style.display = "block";
+      pagerBar.classList.add("visible");
+      document.getElementById("page-indicator").textContent = `Page ${currentPage + 1} / ${totalPages}`;
+      document.getElementById("prev-page").disabled = currentPage === 0;
+      document.getElementById("next-page").disabled = currentPage >= totalPages - 1;
+
+      const scaleStyle = currentZoom === 100 ? "width:100%;" : `width:${currentZoom}%;max-width:none;`;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      document.querySelectorAll(".zoom-btn").forEach((b) => {
+        b.style.borderColor = Number(b.getAttribute("data-zoom")) === currentZoom ? "var(--accent)" : "";
+      });
+      previewCanvas.innerHTML = "";
+
+      if (!translatedResult) {
+        const src = inspectedPages[currentPage];
+        previewCanvas.innerHTML = `
+          <div class="side-by-side single">
+            <div class="page-card">
+              <div class="page-card-head"><span>Original — Page ${currentPage + 1}</span><span>Ready</span></div>
+              <div class="page-frame"><img src="${src}" alt="Original page ${currentPage + 1}" style="${scaleStyle}" /></div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const pair = translatedResult.previews[currentPage];
+      if (currentViewMode === "after") {
+        previewCanvas.innerHTML = `
+          <div class="side-by-side single">
+            <div class="page-card">
+              <div class="page-card-head"><span>Translated (${esc(translatedResult.target_lang.toUpperCase())}) — Page ${currentPage + 1}</span><span>${esc(translatedResult.output_filename)}</span></div>
+              <div class="page-frame"><img src="${pair.after}" alt="Translated page ${currentPage + 1}" style="${scaleStyle}" /></div>
+            </div>
+          </div>
+        `;
+      } else if (currentViewMode === "slider") {
+        previewCanvas.innerHTML = `
+          <div style="display:flex;justify-content:center;">
+            <div class="compare-wrap">
+              <div class="page-card-head"><span>Drag handle to verify alignment</span><span>${translatedResult.detected_source_lang.toUpperCase()} ⇄ ${translatedResult.target_lang.toUpperCase()}</span></div>
+              <div class="compare-box" id="compare-box">
+                <span class="compare-tag left">Original</span>
+                <span class="compare-tag right">Translated</span>
+                <img src="${pair.before}" alt="Original" />
+                <div class="compare-after-layer" id="compare-after" style="clip-path: inset(0 0 0 ${sliderPct}%);">
+                  <img src="${pair.after}" alt="Translated" />
+                </div>
+                <div class="compare-divider" id="compare-divider" style="left:${sliderPct}%;">
+                  <div class="compare-handle">⇄</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        bindCompareSlider();
+      } else {
+        previewCanvas.innerHTML = `
+          <div class="side-by-side">
+            <div class="page-card">
+              <div class="page-card-head"><span>Original (${translatedResult.detected_source_lang.toUpperCase()})</span><span>Page ${currentPage + 1}</span></div>
+              <div class="page-frame"><img src="${pair.before}" alt="Original page ${currentPage + 1}" style="${scaleStyle}" /></div>
+            </div>
+            <div class="page-card">
+              <div class="page-card-head"><span>Translated (${translatedResult.target_lang.toUpperCase()})</span><span>Page ${currentPage + 1}</span></div>
+              <div class="page-frame"><img src="${pair.after}" alt="Translated page ${currentPage + 1}" style="${scaleStyle}" /></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function bindCompareSlider() {
+      const box = document.getElementById("compare-box");
+      const afterLayer = document.getElementById("compare-after");
+      const divider = document.getElementById("compare-divider");
+      if (!box || !afterLayer || !divider) return;
+      let dragging = false;
+
+      const updateAt = (clientX) => {
+        const rect = box.getBoundingClientRect();
+        const pct = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+        sliderPct = pct;
+        afterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        divider.style.left = `${pct}%`;
+      };
+
+      box.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        box.setPointerCapture(e.pointerId);
+        updateAt(e.clientX);
+      });
+      box.addEventListener("pointermove", (e) => { if (dragging) updateAt(e.clientX); });
+      box.addEventListener("pointerup", () => { dragging = false; });
+      box.addEventListener("pointercancel", () => { dragging = false; });
+    }
+
+    // Form submission
+    document.getElementById("translate-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      commitChipInput();
+      errorBox.classList.remove("visible");
+
+      if (!fileInput.files.length) {
+        showError("Please drop or choose a .pdf CV file first.");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      fd.append("direction", direction);
+      fd.append("backend", backendSel.value);
+      fd.append("preserve_terms", chips.join(","));
+      fd.append("preserve_tech_keywords", document.getElementById("preserve_tech").checked ? "true" : "false");
+      fd.append("api_key", document.getElementById("api_key").value);
+      fd.append("model", document.getElementById("model").value);
+      fd.append("base_url", document.getElementById("base_url").value);
+      fd.append("auto_fit", document.getElementById("auto_fit").checked ? "true" : "false");
+
+      submitBtn.disabled = true;
+      progressWrap.classList.add("visible");
+      progressText.textContent = "Extracting layout, protecting tech keywords, and translating...";
+
+      try {
+        const res = await fetch("/api/translate", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Translation failed");
+
+        translatedResult = data;
+        currentPage = 0;
+        tabSlider.disabled = false;
+        tabAfter.disabled = false;
+
+        document.getElementById("studio-title").textContent =
+          `Translated ${data.detected_source_lang.toUpperCase()} → ${data.target_lang.toUpperCase()}`;
+        document.getElementById("studio-sub").textContent = data.output_filename;
+
+        downloadLink.href = data.download_url;
+        downloadLink.download = data.output_filename;
+        downloadLink.style.display = "inline-flex";
+
+        const totalBlocks = data.pages.reduce((a, p) => a + p.translated_units, 0);
+        const totalScaled = data.pages.reduce((a, p) => a + p.scaled_units, 0);
+        const totalProtected = data.pages.reduce((a, p) => a + p.protected_spans, 0);
+        const fonts = [...new Set(data.pages.flatMap((p) => p.fonts_used || []))];
+
+        metricsStrip.innerHTML = "";
+        metricsStrip.classList.add("visible");
+        [
+          { label: "Pages", val: `${data.page_count_input} → ${data.page_count_output}`, cls: "success" },
+          { label: "Translated blocks", val: totalBlocks, cls: "accent" },
+          { label: "Icons/URLs kept", val: totalProtected, cls: "" },
+          { label: "Auto-fitted", val: totalScaled, cls: "" },
+          { label: "Fonts", val: fonts.slice(0, 3).join(", ") || "Embedded", cls: "" },
+        ].forEach((m) => {
+          const el = document.createElement("span");
+          el.className = `metric-chip ${m.cls}`.trim();
+          el.append(document.createTextNode(m.label + ": "));
+          const b = document.createElement("b");
+          b.textContent = String(m.val);
+          el.appendChild(b);
+          metricsStrip.appendChild(el);
+        });
+
+        warningsBanner.innerHTML = "";
+        if (data.warnings && data.warnings.length) {
+          data.warnings.forEach((w) => {
+            const line = document.createElement("div");
+            line.textContent = `• ${w}`;
+            warningsBanner.appendChild(line);
+          });
+          warningsBanner.classList.add("visible");
+        } else {
+          warningsBanner.classList.remove("visible");
+        }
+
+        // Add to session history
+        historyItems.unshift({
+          name: data.output_filename,
+          lang: `${data.detected_source_lang.toUpperCase()} → ${data.target_lang.toUpperCase()}`,
+          url: data.download_url,
+        });
+        renderHistory();
+        renderStage();
+      } catch (err) {
+        showError(err.message || String(err));
+      } finally {
+        submitBtn.disabled = false;
+        progressWrap.classList.remove("visible");
+      }
+    });
+
+    function renderHistory() {
+      const card = document.getElementById("history-card");
+      const list = document.getElementById("history-list");
+      if (!historyItems.length) { card.classList.remove("visible"); return; }
+      card.classList.add("visible");
+      list.innerHTML = "";
+      historyItems.slice(0, 5).forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `<span><b></b> <span style="color:var(--muted);"></span></span><a download>Download</a>`;
+        row.querySelector("b").textContent = it.name;
+        row.querySelector("span > span").textContent = `(${it.lang})`;
+        const a = row.querySelector("a");
+        a.href = it.url;
+        a.download = it.name;
+        list.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>

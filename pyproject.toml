@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cv-translator"
+version = "0.1.0"
+description = "Layout-preserving English <-> French PDF CV translator"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pymupdf>=1.25.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "python-multipart>=0.0.12",
+    "httpx>=0.27.0",
+    "openai>=1.50.0",
+    "pillow>=10.0.0",
+]
+
+[project.scripts]
+cv-translate = "cv_translator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cv_translator*"]
+
+[tool.setuptools.package-data]
+cv_translator = ["static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
