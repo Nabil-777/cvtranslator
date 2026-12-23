@@ -1,6 +1,21 @@
 # CV Translator (EN ⇄ FR, Format-Preserving)
 
+[![CI](https://github.com/Nabil-777/cvtranslator/actions/workflows/ci.yml/badge.svg)](https://github.com/Nabil-777/cvtranslator/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-CV%20Studio%20UI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PyMuPDF](https://img.shields.io/badge/PyMuPDF-Layout%20Engine-FF6F00)](https://pymupdf.readthedocs.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00BABC.svg)](LICENSE)
+
 Translate PDF CVs between **English** and **French** while keeping the exact original page format, layout, columns, colored backgrounds, divider lines, clickable links, icons, and matching typography.
+
+```mermaid
+flowchart LR
+    PDF["Input PDF CV\n(EN or FR)"] --> Extract["Layout & Span Extractor\n(Columns, Dates, Bullets, Links)"]
+    Extract --> Protect["Tech Term & Entity Guard\n(Preserve Stack & Names)"]
+    Protect --> Trans["Translation Engine\n(Free / OpenAI / DeepL / Ollama)"]
+    Trans --> Render["Non-Destructive PDF Renderer\n(Transparent Redact + Font Match + Auto-Fit)"]
+    Render --> Out["Translated PDF CV\n+ Side-by-Side Web Studio"]
+```
 
 ## Features
 
